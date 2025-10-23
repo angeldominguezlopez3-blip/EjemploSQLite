@@ -12,6 +12,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.Cursor
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import android.content.Context
 
 class MainActivity : AppCompatActivity() {
 
@@ -21,6 +22,7 @@ class MainActivity : AppCompatActivity() {
     lateinit var btn2: Button
     lateinit var btn3: Button
     lateinit var btn4: Button
+    lateinit var btn5: Button
     var adminSQLite: AdminSQLite? = null
     var conector: SQLiteDatabase? = null
     var datos: ContentValues? = null
@@ -42,6 +44,7 @@ class MainActivity : AppCompatActivity() {
         btn2 = findViewById(R.id.buton2)
         btn3 = findViewById(R.id.buton3)
         btn4 = findViewById(R.id.buton4)
+        btn5 = findViewById(R.id.buton5)
 
         // Botón INSERTAR
         btn1.setOnClickListener {
@@ -72,6 +75,30 @@ class MainActivity : AppCompatActivity() {
         // Botón LISTAR
         btn2.setOnClickListener {
             listarAlumnos()
+        }
+
+        // Botón CONSULTAR
+        btn5.setOnClickListener {
+            if (edt1.text.toString().isEmpty()) {
+                Toast.makeText(this, "Ingresa la matrícula a consultar", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val data = consultarDatos(
+                this@MainActivity,
+                "Escuela",
+                1,
+                "SELECT * FROM alumnos WHERE matricula = '${edt1.text.toString()}'"
+            )
+
+            if (data != null && data.moveToFirst()) {
+                edt2.setText(data.getString(1))
+                Toast.makeText(this, "Alumno encontrado", Toast.LENGTH_SHORT).show()
+                data.close()
+            } else {
+                edt2.setText("")
+                Toast.makeText(this, "No se encontró la matrícula", Toast.LENGTH_SHORT).show()
+            }
         }
 
         // Botón ELIMINAR
@@ -161,5 +188,12 @@ class MainActivity : AppCompatActivity() {
 
         fila?.close()
         conector?.close()
+    }
+
+    private fun consultarDatos(contexto: Context, bd: String, version: Int, query: String): Cursor? {
+        adminSQLite = AdminSQLite(contexto, bd, version)
+        conector = adminSQLite?.readableDatabase
+        fila = conector?.rawQuery(query, null)
+        return fila
     }
 }
